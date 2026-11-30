@@ -2,6 +2,20 @@
 
 Aplicação acadêmica de um instituto fictício da Vila Aparecida, em Florianópolis (SC). O site apresenta ações de educação, esporte e assistência comunitária. Interessados podem se cadastrar como voluntários, e a equipe pode consultar, editar e excluir os cadastros pela área administrativa.
 
+## Visão geral
+
+O projeto reúne uma interface responsiva em React e TypeScript, uma API REST em FastAPI e persistência em PostgreSQL. O fluxo demonstrado vai do formulário público à consulta do cadastro na área administrativa após recarregar a página.
+
+**[Ver demonstração](docs/demo/demonstracao.mp4?raw=true)** · Vídeo de 24 segundos gravado em Docker com um cadastro fictício em um banco de testes isolado.
+
+### Home no desktop
+
+<img src="docs/demo/home-desktop.png" alt="Home do Vidas da Vila com a apresentação do instituto, a foto da entrega de cestas e o link Quero ser voluntário" width="960">
+
+### Formulário de voluntariado no celular
+
+<img src="docs/demo/cadastro-celular.png" alt="Tela móvel do formulário de voluntariado com as orientações e os primeiros campos de cadastro" width="360">
+
 ## Arquitetura
 
 React, TypeScript e Vite compõem a interface. A API REST usa Python 3.12, FastAPI e Pydantic para validação e documentação OpenAPI. SQLAlchemy e psycopg conectam a API ao PostgreSQL 17. Alembic registra a evolução do esquema e carrega os três projetos institucionais originais.
