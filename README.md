@@ -111,7 +111,7 @@ Abra <http://localhost:5173>. Use `npm run build` para gerar `dist/` e `npm run 
 | --- | --- |
 | `GET /api/health`, `GET /api/projects`, `GET /api/volunteers/count` | Público |
 | `POST /api/volunteers` | Público, resposta sem dados pessoais |
-| `GET /api/admin/volunteers` | Administrativo, lista paginada com `limit` e `offset` |
+| `GET /api/admin/volunteers` | Administrativo, lista paginada com `limit` e `offset`, com filtro de nome opcional em `q` |
 | `GET`, `PUT`, `DELETE /api/admin/volunteers/{id}` | Administrativo |
 
 ## Testes
