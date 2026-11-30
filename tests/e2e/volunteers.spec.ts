@@ -159,6 +159,16 @@ test("registers, reloads, edits and deletes a volunteer through the UI", async (
     await expect(page.getByRole("alert")).toHaveText("Credencial administrativa inválida.");
     await page.getByLabel("Token administrativo").fill(token);
     await page.getByRole("button", { name: "Acessar" }).click();
+    const search = page.getByRole("search", { name: "Buscar voluntários" });
+    await search.getByLabel("Nome do voluntário").fill("sem resultado");
+    await search.getByRole("button", { name: "Buscar", exact: true }).click();
+    await expect(page.getByText("Nenhum voluntário encontrado para essa busca.")).toBeVisible();
+    await search.getByLabel("Nome do voluntário").fill("teste navegador");
+    await search.getByRole("button", { name: "Buscar", exact: true }).click();
+    await expect(page.getByRole("button", { name: "Pessoa Teste Navegador" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Próxima" })).toBeDisabled();
+    await search.getByRole("button", { name: "Limpar busca" }).click();
+    await expect(search.getByLabel("Nome do voluntário")).toHaveValue("");
     await page.getByRole("button", { name: "Pessoa Teste Navegador" }).click();
     await expect(form.getByLabel("Cidade")).toHaveValue("Florianópolis");
     await form.getByLabel("Cidade").fill("São José");

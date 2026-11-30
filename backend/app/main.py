@@ -121,13 +121,17 @@ def list_volunteers(
     db: DB,
     limit: Annotated[int, Query(ge=1, le=100)] = 25,
     offset: Annotated[int, Query(ge=0)] = 0,
+    q: Annotated[str, Query(max_length=120)] = "",
 ):
-    return db.scalars(
-        select(Volunteer)
-        .order_by(Volunteer.created_at.desc(), Volunteer.id)
+    statement = select(Volunteer)
+    if term := q.strip():
+        statement = statement.where(Volunteer.nome.icontains(term, autoescape=True))
+    statement = (
+        statement.order_by(Volunteer.created_at.desc(), Volunteer.id)
         .limit(limit)
         .offset(offset)
-    ).all()
+    )
+    return db.scalars(statement).all()
 
 
 @admin.get("/{volunteer_id}", response_model=VolunteerDetail)

@@ -11,6 +11,9 @@ export function Admin() {
   const [token, setToken] = useState("");
   const [records, setRecords] = useState<Summary[]>([]);
   const [offset, setOffset] = useState(0);
+  const [query, setQuery] = useState("");
+  const [searchInput, setSearchInput] = useState("");
+  const [hasNext, setHasNext] = useState(false);
   const [selected, setSelected] = useState<Detail | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -22,6 +25,9 @@ export function Admin() {
     setRecords([]);
     setSelected(null);
     setOffset(0);
+    setQuery("");
+    setSearchInput("");
+    setHasNext(false);
     setNotice("");
     setError("");
   }
@@ -31,10 +37,26 @@ export function Admin() {
     setError(reason instanceof ApiError ? reason.message : "Falha na conexão. Tente novamente.");
   }
 
-  async function load(credential: string, position: number) {
-    const list = await api<Summary[]>(`${path}?limit=${pageSize}&offset=${position}`, {}, credential);
-    setRecords(list);
+  async function load(credential: string, position: number, term = query) {
+    const params = new URLSearchParams({ limit: String(pageSize + 1), offset: String(position) });
+    if (term) params.set("q", term);
+    const list = await api<Summary[]>(`${path}?${params}`, {}, credential);
+    setRecords(list.slice(0, pageSize));
+    setHasNext(list.length > pageSize);
     setOffset(position);
+    setQuery(term);
+  }
+
+  function search(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!busy) void run(() => load(token, 0, searchInput.trim()));
+  }
+
+  function backToList() {
+    void run(async () => {
+      await load(token, offset);
+      setSelected(null);
+    });
   }
 
   async function run(operation: () => Promise<void>) {
@@ -98,7 +120,7 @@ export function Admin() {
     </form> : <>
       <div className="admin-actions">
         <button disabled={busy} onClick={signOut}>Sair</button>
-        {selected && <button disabled={busy} onClick={() => setSelected(null)}>Voltar à lista</button>}
+        {selected && <button disabled={busy} onClick={backToList}>Voltar à lista</button>}
       </div>
       {selected ? <>
         <h3>Editar cadastro</h3>
@@ -118,8 +140,26 @@ export function Admin() {
         </dialog>
       </> : <>
         <h3>Histórico de cadastros</h3>
-        {busy && <p role="status">Carregando cadastros…</p>}
-        {records.length === 0 && <p>Nenhum cadastro nesta página.</p>}
+        <form role="search" aria-label="Buscar voluntários" onSubmit={search}>
+          <div className="campo-formulario">
+            <label htmlFor="admin-search">Nome do voluntário</label>
+            <input id="admin-search" type="search" maxLength={120} value={searchInput}
+              onChange={(event) => setSearchInput(event.currentTarget.value)} />
+          </div>
+          <div className="admin-actions">
+            <button type="submit" disabled={busy}>Buscar</button>
+            {query && <button type="button" disabled={busy} onClick={() => {
+              void run(async () => {
+                await load(token, 0, "");
+                setSearchInput("");
+              });
+            }}>Limpar busca</button>}
+          </div>
+        </form>
+        {busy ? <p role="status">Carregando cadastros…</p>
+          : records.length === 0 && <p role="status">
+            {query ? "Nenhum voluntário encontrado para essa busca." : "Nenhum cadastro nesta página."}
+          </p>}
         <ul className="admin-records">
           {records.map((item) => <li key={item.id}>
             <button disabled={busy} onClick={() => run(async () => {
@@ -130,7 +170,7 @@ export function Admin() {
         </ul>
         <div className="admin-actions">
           <button disabled={busy || offset === 0} onClick={() => run(() => load(token, offset - pageSize))}>Anterior</button>
-          <button disabled={busy || records.length < pageSize}
+          <button disabled={busy || !hasNext}
             onClick={() => run(() => load(token, offset + pageSize))}>Próxima</button>
         </div>
       </>}
