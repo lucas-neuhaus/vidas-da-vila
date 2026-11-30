@@ -88,15 +88,18 @@ export function App() {
   }, [route]);
 
   const projects = route === "/projetos" || route.startsWith("/projetos/");
+  const registration = route === "/cadastro";
+  const admin = route === "/admin";
+  const pageClass = admin ? undefined
+    : projects || registration ? "pagina-publica" : "pagina-publica pagina-home";
   return <>
     <a className="pular-para-conteudo" href="#app" onClick={(event) => {
       event.preventDefault();
       main.current?.focus();
     }}>Pular para o conteúdo</a>
     <Header route={route} />
-    <main id="app" tabIndex={-1} ref={main}>
-      {projects ? <Projects /> : route === "/cadastro" ? <Registration />
-        : route === "/admin" ? <Admin /> : <Home />}
+    <main id="app" className={pageClass} tabIndex={-1} ref={main}>
+      {projects ? <Projects /> : registration ? <Registration /> : admin ? <Admin /> : <Home />}
     </main>
     <footer className="rodape-pagina">
       <p>&copy; 2026 Instituto Vidas da Vila Aparecida. Todos os direitos reservados.</p>

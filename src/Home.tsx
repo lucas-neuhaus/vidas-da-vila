@@ -14,8 +14,8 @@ export function Home() {
           quem mora e conhece as necessidades daqui.
         </p>
         <div className="acoes-home">
-          <a className="acao-primaria" href="#/projetos">Conhecer os projetos</a>
-          <a className="acao-home-secundaria" href="#/cadastro">Quero ser voluntário</a>
+          <a className="acao-primaria" href="#/cadastro">Quero ser voluntário</a>
+          <a className="acao-home-secundaria" href="#/projetos">Conhecer os projetos</a>
         </div>
       </div>
 
