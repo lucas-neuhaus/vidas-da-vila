@@ -619,15 +619,23 @@ dd {
   color: var(--cor-texto-secundario);
 }
 
-/* ---------- Apresentação da Home ---------- */
+/* ---------- Apresentação da Home e seção de voluntariado ---------- */
+.apresentacao-home,
+.pagina-publica > #voluntariado {
+  padding: clamp(1rem, 4vw, 3rem);
+  border-radius: 0.75rem;
+  background: var(--cor-primaria-clara);
+}
+
 .apresentacao-home {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: var(--espaco-6);
   align-items: center;
-  padding: clamp(1rem, 4vw, 3rem);
-  border-radius: 0.75rem;
-  background: var(--cor-primaria-clara);
+}
+
+.pagina-publica > #voluntariado > p:last-child {
+  margin-block-end: 0;
 }
 
 .apresentacao-home h2 {
